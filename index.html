@@ -48,7 +48,7 @@
 
     <script>
         let pastes = JSON.parse(localStorage.getItem('pastes')) || [];
-        const PROJECT_PATH = "/Bsb";
+        const PROJECT_PATH = "/Masjsb";
 
         function generateId() { return Math.random().toString(36).substring(2, 10).toUpperCase(); }
 
@@ -110,6 +110,49 @@
                 <h1>\( {paste.title} ( \){paste.id})</h1>
                 <p>Dibuat: ${new Date(paste.date).toLocaleString()}</p>
                 <button onclick="location.reload()">← Kembali</button>
+                <button onclick="copyContent('${paste.content.replace(/'/g, "\\'")}')">📋 Copy</button>
+                <pre>${paste.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+            `;
+        }
+
+        function copyContent(text) {
+            navigator.clipboard.writeText(text).then(() => alert('✅ Teks disalin!'));
+        }
+
+        function clearForm() {
+            document.getElementById('pasteContent').value = '';
+            document.getElementById('title').value = '';
+            document.getElementById('expiration').value = '0';
+            document.getElementById('password').value = '';
+        }
+
+        // Handle URL langsung
+        function handleDirectURL() {
+            const path = window.location.pathname;
+            const parts = path.split('/').filter(Boolean);
+            const last = parts[parts.length-1];
+            const isRaw = parts.includes('raw');
+
+            if (last && last.length >= 4) {
+                const paste = pastes.find(p => p.id === last);
+                if (paste) {
+                    if (isRaw) {
+                        document.body.innerHTML = `<pre style="margin:0;padding:30px;background:#272822;color:#f8f8f2;font-family:monospace;white-space:pre-wrap;">${paste.content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>`;
+                    } else {
+                        showPaste(last);
+                    }
+                } else {
+                    alert('Paste tidak ditemukan atau expired.');
+                }
+            }
+        }
+
+        // Init
+        renderPasteList();
+        setTimeout(handleDirectURL, 300);
+    </script>
+</body>
+</html>                <button onclick="location.reload()">← Kembali</button>
                 <button onclick="copyContent('${paste.content.replace(/'/g, "\\'")}')">📋 Copy</button>
                 <pre>${paste.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
             `;
